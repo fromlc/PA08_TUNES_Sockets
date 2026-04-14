@@ -41,18 +41,18 @@ void displaySummary(RequestMap& reqMap);
 //------------------------------------------------------------------------------
 int main(int argc, char* argv[])
 {
-    // set for command line number of requests if available
+    // set command line number of requests if available
     uint32_t numRequests = argc > 1
         ? getRequestCount(argv[1])
         : NUM_REQUESTS;
 
     // map port names to request queues
-    std::map<int, std::queue<uint32_t>> requestMap;
+    RequestMap requestMap;
 
     // number of server ports is number of port names
-    uint32_t portCount = sizeof(g_portNames) / sizeof(std::string);
-
-    generateRequests(requestMap, portCount, numRequests);
+    generateRequests(requestMap
+                     , sizeof(g_portNames) / sizeof(std::string)
+                     , numRequests);
 
     displaySummary(requestMap);
 
@@ -69,7 +69,6 @@ uint32_t getRequestCount(char* countStr)
     {
         // stoi() throws invalid_argument exception on bad number
         return static_cast<uint32_t>(std::stoi(countStr));
-
     }
     catch (std::invalid_argument& e)
     {
