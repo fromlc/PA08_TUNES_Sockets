@@ -33,23 +33,24 @@ int main()
     std::mt19937 gen(rd());
 
     // range for unsigned random numbers is full IP address space except 0
+    //uint32_t max = pow(2, 32) - 1;
     std::uniform_int_distribution<uint32_t> distIPAddress(1, (pow(2, 32) - 1));
 
     // number of server ports is number of port names
-    unsigned portCount = sizeof(g_portNames) / sizeof(std::string);
+    uint32_t portCount = sizeof(g_portNames) / sizeof(std::string);
 
-    std::uniform_int_distribution<unsigned> distPortNum(0, portCount - 1);
+    std::uniform_int_distribution<uint32_t> distPortNum(0, portCount - 1);
 
     // map port names to request queues
-    std::map<int, std::queue<unsigned>> requestMap;
+    std::map<int, std::queue<uint32_t>> requestMap;
 
-    for (int i = 0; i < NUM_ITERATIONS; i++)
+    for (uint32_t i = 0; i < NUM_ITERATIONS; i++)
     {
         // generate request (random IP address)
         uint32_t requestIPAdress = distIPAddress(gen);
 
         // store request to random port queue
-        unsigned assignedPortNum = distPortNum(gen);
+        uint32_t assignedPortNum = distPortNum(gen);
         requestMap[assignedPortNum].push(requestIPAdress);
     }
 
@@ -59,7 +60,8 @@ int main()
     unsigned portRequestCount = 0;
     unsigned requestTotal = 0;
 
-    for (int i = 0; i < portCount; i++)
+    // display number of waiting requests for each port
+    for (uint32_t i = 0; i < portCount; i++)
     {
         portRequestCount = requestMap[i].size();
         std::cout << "Port " << g_portNames[i] << " has " << portRequestCount
