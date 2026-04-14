@@ -7,6 +7,7 @@
 #include <map>
 #include <queue>
 #include <random>
+#include <stdexcept>
 #include <string>
 
 //------------------------------------------------------------------------------
@@ -44,6 +45,22 @@ int main(int argc, char* argv[])
     // map port names to request queues
     std::map<int, std::queue<uint32_t>> requestMap;
 
+    // check for command line number of requests
+    uint32_t numRequests = NUM_REQUESTS;
+    if (argc > 1)
+    {
+        try
+        {
+            // throws invalid_argument exception on bad number
+            numRequests = static_cast<uint32_t>(std::stoi(argv[1]));
+
+        }
+        catch (std::invalid_argument& e)
+        {
+            std::cerr << e.what() << "\n";
+        }
+    }
+
     for (uint32_t i = 0; i < NUM_REQUESTS; i++)
     {
         // generate request (random IP address)
@@ -71,5 +88,7 @@ int main(int argc, char* argv[])
     }
 
     std::cout << "Total requests: " << requestTotal << ".\n";
+    std::cin.get();
+
     return 0;
 }
