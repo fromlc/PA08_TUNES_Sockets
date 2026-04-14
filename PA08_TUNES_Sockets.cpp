@@ -25,9 +25,66 @@ static const std::string g_portNames[] =
 };
 
 //------------------------------------------------------------------------------
+// type definitions
+//------------------------------------------------------------------------------
+typedef std::map<int, std::queue<uint32_t>> RequestMap;
+
+//------------------------------------------------------------------------------
+// local function prototypes
+//------------------------------------------------------------------------------
+uint32_t getRequestCount(char* countStr);
+void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs);
+void displaySummary(RequestMap& reqMap);
+
+//------------------------------------------------------------------------------
 // entry point
 //------------------------------------------------------------------------------
 int main(int argc, char* argv[])
+{
+    // set for command line number of requests if available
+    uint32_t numRequests = argc > 1
+        ? getRequestCount(argv[1])
+        : NUM_REQUESTS;
+
+    // map port names to request queues
+    std::map<int, std::queue<uint32_t>> requestMap;
+
+    // number of server ports is number of port names
+    uint32_t portCount = sizeof(g_portNames) / sizeof(std::string);
+
+    generateRequests(requestMap, portCount, numRequests);
+
+    displaySummary(requestMap);
+
+    //std::cin.get();
+    return 0;
+}
+
+//------------------------------------------------------------------------------
+// returns number of requests to generate
+//------------------------------------------------------------------------------
+uint32_t getRequestCount(char* countStr)
+{
+    try
+    {
+        // stoi() throws invalid_argument exception on bad number
+        return static_cast<uint32_t>(std::stoi(countStr));
+
+    }
+    catch (std::invalid_argument& e)
+    {
+        //std::cerr << e.what() << "\n";
+        std::cerr << "Invalid number, using default value "
+            << NUM_REQUESTS << "\n";
+
+        return NUM_REQUESTS;
+    }
+}
+
+//------------------------------------------------------------------------------
+// returns number of requests to generate
+//------------------------------------------------------------------------------
+void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
 {
     // declare and seed non-deterministic random number generators
     std::random_device rd;
@@ -37,58 +94,40 @@ int main(int argc, char* argv[])
     //uint32_t max = pow(2, 32) - 1;
     std::uniform_int_distribution<uint32_t> distIPAddress(1, (pow(2, 32) - 1));
 
-    // number of server ports is number of port names
-    uint32_t portCount = sizeof(g_portNames) / sizeof(std::string);
+    std::uniform_int_distribution<uint32_t> distPortNum(0, nPorts - 1);
 
-    std::uniform_int_distribution<uint32_t> distPortNum(0, portCount - 1);
-
-    // map port names to request queues
-    std::map<int, std::queue<uint32_t>> requestMap;
-
-    // check for command line number of requests
-    uint32_t numRequests = NUM_REQUESTS;
-    if (argc > 1)
-    {
-        try
-        {
-            // throws invalid_argument exception on bad number
-            numRequests = static_cast<uint32_t>(std::stoi(argv[1]));
-
-        }
-        catch (std::invalid_argument& e)
-        {
-            std::cerr << e.what() << "\n";
-        }
-    }
-
-    for (uint32_t i = 0; i < numRequests; i++)
+    for (uint32_t i = 0; i < nReqs; i++)
     {
         // generate request (random IP address)
         uint32_t requestIPAdress = distIPAddress(gen);
 
         // store request to random port queue
         uint32_t assignedPortNum = distPortNum(gen);
-        requestMap[assignedPortNum].push(requestIPAdress);
+        reqMap[assignedPortNum].push(requestIPAdress);
     }
+}
 
-    std::cout << serverName << " has " << portCount << " ports.\n";
+//------------------------------------------------------------------------------
+// displays number of waiting requests for each port
+//------------------------------------------------------------------------------
+void displaySummary(RequestMap& reqMap)
+{
+    // display number of map keys
+    std::cout << "\n" << serverName << " has " << reqMap.size() << " ports.\n";
 
     // count total requests
     unsigned portRequestCount = 0;
     unsigned requestTotal = 0;
 
-    // display number of waiting requests for each port
-    for (uint32_t i = 0; i < portCount; i++)
+    // display number of waiting requests in each port queue
+    for (auto& kv : reqMap)
     {
-        portRequestCount = requestMap[i].size();
-        std::cout << "Port " << g_portNames[i] << " has " << portRequestCount
-            << " requests waiting.\n";
+        portRequestCount = kv.second.size();
+        std::cout << "Port " << g_portNames[kv.first] << " has "
+            << portRequestCount << " requests waiting.\n";
 
         requestTotal += portRequestCount;
     }
 
     std::cout << "Total requests: " << requestTotal << ".\n";
-    //std::cin.get();
-
-    return 0;
 }
