@@ -15,6 +15,14 @@
 //------------------------------------------------------------------------------
 constexpr unsigned int NUM_ITERATIONS = 1000;
 
+const std::string g_portNames[] =
+{ "TUNES_1"
+, "TUNES_2"
+, "TUNES_3"
+, "TUNES_4"
+, "TUNES_5"
+};
+
 //------------------------------------------------------------------------------
 // entry point
 //------------------------------------------------------------------------------
@@ -27,19 +35,11 @@ int main()
     // range for unsigned random numbers is full IP address space except 0
     std::uniform_int_distribution<uint32_t> dist(1, (pow(2, 32) - 1));
 
-    const std::string portNames[] =
-    { "TUNES_1"
-    , "TUNES_2"
-    , "TUNES_3"
-    , "TUNES_4"
-    , "TUNES_5"
-    };
-
     // map port names to request queues
     std::map<int, std::queue<unsigned>> requestMap;
 
     // number of server ports is number of port names
-    unsigned portCount = sizeof(portNames) / sizeof(std::string);
+    unsigned portCount = sizeof(g_portNames) / sizeof(std::string);
 
     for (int i = 0; i < NUM_ITERATIONS; i++)
     {
@@ -53,7 +53,7 @@ int main()
 
     for (int i = 0; i < portCount; i++)
     {
-        std::cout << portNames[i] << " " << requestMap[i].size() << "\n";
+        std::cout << g_portNames[i] << " " << requestMap[i].size() << "\n";
     }
 
     return 0;
