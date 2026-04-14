@@ -15,7 +15,7 @@
 //------------------------------------------------------------------------------
 constexpr unsigned int NUM_ITERATIONS = 1000;
 
-const std::string g_portNames[] =
+static const std::string g_portNames[] =
 { "TUNES_1"
 , "TUNES_2"
 , "TUNES_3"
