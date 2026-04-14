@@ -15,6 +15,7 @@
 //------------------------------------------------------------------------------
 constexpr unsigned int NUM_ITERATIONS = 1000;
 
+static const std::string serverName = "TUNES";
 static const std::string g_portNames[] =
 { "TUNES_1"
 , "TUNES_2"
@@ -51,6 +52,8 @@ int main()
         requestMap[assignedPortNum].push(requestIPAdress);
     }
 
+    std::cout << serverName << "has " << portCount << " ports.\n";
+
     // count total requests
     unsigned portRequestCount = 0;
     unsigned requestTotal = 0;
@@ -58,12 +61,12 @@ int main()
     for (int i = 0; i < portCount; i++)
     {
         portRequestCount = requestMap[i].size();
-        std::cout << g_portNames[i] << " has " << portRequestCount
-            << " requests wating\n";
+        std::cout << "Port " << g_portNames[i] << " has " << portRequestCount
+            << " requests waiting.\n";
 
         requestTotal += portRequestCount;
     }
 
-    std::cout << "Total requests: " << requestTotal << "\n";
+    std::cout << "Total requests: " << requestTotal << ".\n";
     return 0;
 }
