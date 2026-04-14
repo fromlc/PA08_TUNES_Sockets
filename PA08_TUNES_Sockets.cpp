@@ -51,10 +51,19 @@ int main()
         requestMap[assignedPortNum].push(requestIPAdress);
     }
 
+    // count total requests
+    unsigned portRequestCount = 0;
+    unsigned requestTotal = 0;
+
     for (int i = 0; i < portCount; i++)
     {
-        std::cout << g_portNames[i] << " " << requestMap[i].size() << "\n";
+        portRequestCount = requestMap[i].size();
+        std::cout << g_portNames[i] << " has " << portRequestCount
+            << " requests wating\n";
+
+        requestTotal += portRequestCount;
     }
 
+    std::cout << "Total requests: " << requestTotal << "\n";
     return 0;
 }
