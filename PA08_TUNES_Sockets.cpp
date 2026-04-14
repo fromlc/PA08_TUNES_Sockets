@@ -68,7 +68,7 @@ uint32_t getRequestCount(char* countStr)
     try
     {
         // stoi() throws invalid_argument exception on bad number
-        return static_cast<uint32_t>(std::stoi(countStr));
+        return static_cast<uint32_t>(abs(std::stoi(countStr)));
     }
     catch (std::invalid_argument& e)
     {
