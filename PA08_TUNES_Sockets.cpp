@@ -29,14 +29,11 @@ static const std::string g_portNames[] =
 int main()
 {
     // declare and seed non-deterministic random number generators
-    std::random_device rdIPAddress;
-    std::mt19937 genIPAddress(rdIPAddress());
+    std::random_device rd;
+    std::mt19937 gen(rd());
 
     // range for unsigned random numbers is full IP address space except 0
     std::uniform_int_distribution<uint32_t> distIPAddress(1, (pow(2, 32) - 1));
-
-    std::random_device rdPortNum;
-    std::mt19937 genPortNum(rdPortNum());
 
     // number of server ports is number of port names
     unsigned portCount = sizeof(g_portNames) / sizeof(std::string);
@@ -49,10 +46,10 @@ int main()
     for (int i = 0; i < NUM_ITERATIONS; i++)
     {
         // generate request (random IP address)
-        uint32_t requestIPAdress = distIPAddress(genIPAddress);
+        uint32_t requestIPAdress = distIPAddress(gen);
 
         // store request to random port queue
-        unsigned assignedPortNum = distPortNum(genPortNum);
+        unsigned assignedPortNum = distPortNum(gen);
         requestMap[assignedPortNum].push(requestIPAdress);
     }
 
