@@ -12,7 +12,7 @@
 //------------------------------------------------------------------------------
 // constants
 //------------------------------------------------------------------------------
-constexpr unsigned int NUM_ITERATIONS = 1000;
+constexpr unsigned int NUM_REQUESTS = 1000;
 
 static const std::string serverName = "TUNES";
 static const std::string g_portNames[] =
@@ -26,7 +26,7 @@ static const std::string g_portNames[] =
 //------------------------------------------------------------------------------
 // entry point
 //------------------------------------------------------------------------------
-int main()
+int main(int argc, char* argv[])
 {
     // declare and seed non-deterministic random number generators
     std::random_device rd;
@@ -44,7 +44,7 @@ int main()
     // map port names to request queues
     std::map<int, std::queue<uint32_t>> requestMap;
 
-    for (uint32_t i = 0; i < NUM_ITERATIONS; i++)
+    for (uint32_t i = 0; i < NUM_REQUESTS; i++)
     {
         // generate request (random IP address)
         uint32_t requestIPAdress = distIPAddress(gen);
