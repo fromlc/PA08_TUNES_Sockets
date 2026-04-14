@@ -61,7 +61,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    for (uint32_t i = 0; i < NUM_REQUESTS; i++)
+    for (uint32_t i = 0; i < numRequests; i++)
     {
         // generate request (random IP address)
         uint32_t requestIPAdress = distIPAddress(gen);
@@ -71,7 +71,7 @@ int main(int argc, char* argv[])
         requestMap[assignedPortNum].push(requestIPAdress);
     }
 
-    std::cout << serverName << "has " << portCount << " ports.\n";
+    std::cout << serverName << " has " << portCount << " ports.\n";
 
     // count total requests
     unsigned portRequestCount = 0;
@@ -88,7 +88,7 @@ int main(int argc, char* argv[])
     }
 
     std::cout << "Total requests: " << requestTotal << ".\n";
-    std::cin.get();
+    //std::cin.get();
 
     return 0;
 }
