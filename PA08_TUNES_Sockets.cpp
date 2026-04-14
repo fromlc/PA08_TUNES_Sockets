@@ -3,7 +3,6 @@
 //------------------------------------------------------------------------------
 #include <cmath>
 #include <cstdint>
-#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <queue>
@@ -34,21 +33,26 @@ int main()
     std::mt19937 genIPAddress(rdIPAddress());
 
     // range for unsigned random numbers is full IP address space except 0
-    std::uniform_int_distribution<uint32_t> dist(1, (pow(2, 32) - 1));
+    std::uniform_int_distribution<uint32_t> distIPAddress(1, (pow(2, 32) - 1));
 
-    // map port names to request queues
-    std::map<int, std::queue<unsigned>> requestMap;
+    std::random_device rdPortNum;
+    std::mt19937 genPortNum(rdPortNum());
 
     // number of server ports is number of port names
     unsigned portCount = sizeof(g_portNames) / sizeof(std::string);
 
+    std::uniform_int_distribution<unsigned> distPortNum(0, portCount - 1);
+
+    // map port names to request queues
+    std::map<int, std::queue<unsigned>> requestMap;
+
     for (int i = 0; i < NUM_ITERATIONS; i++)
     {
         // generate request (random IP address)
-        uint32_t requestIPAdress = dist(genIPAddress);
+        uint32_t requestIPAdress = distIPAddress(genIPAddress);
 
         // store request to random port queue
-        unsigned assignedPortNum = rand() % portCount;
+        unsigned assignedPortNum = distPortNum(genPortNum);
         requestMap[assignedPortNum].push(requestIPAdress);
     }
 
