@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="PA08_TUNES_Sockets.vcxproj" />
+  <Project Path="PA08_TUNES_Sockets.vcxproj" Id="87e3cf02-45a3-47c7-8add-ef3bccbc915e" />
 </Solution>

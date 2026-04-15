@@ -43,6 +43,7 @@ typedef std::map<int, std::queue<uint32_t>> RequestMap;
 uint32_t getRequestCount(char* countStr);
 void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs);
 void displaySummary(RequestMap& reqMap);
+void getIPOctets(uint32_t ipNumber, std::string& ipOctets);
 
 //------------------------------------------------------------------------------
 // entry point
@@ -114,6 +115,10 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
         // store request to random port queue
         uint32_t assignedPortNum = distPortNum(gen);
         reqMap[assignedPortNum].push(requestIPAdress);
+
+        std::string ipOctets;
+        getIPOctets(requestIPAdress, ipOctets);
+        std::cout << ipOctets << "\n";
     }
 }
 
@@ -140,4 +145,15 @@ void displaySummary(RequestMap& reqMap)
     }
 
     std::cout << "Total requests: " << requestTotal << ".\n";
+}
+
+//------------------------------------------------------------------------------
+// displays number of waiting requests for each port
+//------------------------------------------------------------------------------
+void getIPOctets(uint32_t ipNumber, std::string& ipOctets)
+{
+    ipOctets = std::to_string(ipNumber >> 24);
+    ipOctets.append("." + std::to_string((ipNumber >> 16) % 256));
+    ipOctets.append("." + std::to_string((ipNumber >> 8) % 256));
+    ipOctets.append("." + std::to_string(ipNumber % 256));
 }
