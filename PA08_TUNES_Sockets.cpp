@@ -148,7 +148,7 @@ void displaySummary(RequestMap& reqMap)
 }
 
 //------------------------------------------------------------------------------
-// displays number of waiting requests for each port
+// converts 32 bit unsigned number to dotted octets IP address format
 //------------------------------------------------------------------------------
 void getIPOctets(uint32_t ipNumber, std::string& ipOctets)
 {
