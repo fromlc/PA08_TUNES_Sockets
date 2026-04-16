@@ -7,6 +7,7 @@
 #include <map>
 #include <queue>
 #include <random>
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -112,8 +113,16 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
 
     for (uint32_t i = 0; i < nReqs; i++)
     {
-        // generate request (random IP address)
-        uint32_t requestIPAdress = distIP(mt);
+        uint32_t requestIPAdress;
+        std::set<uint32_t> ipUnique;
+
+        // generate unique request (random IP address)
+        do
+            requestIPAdress = distIP(mt);
+
+        // std::set.insert() returns key-value pair { first, second }
+        // second will be false on duplicate insertion attempt
+        while (!ipUnique.insert(requestIPAdress).second);
 
         // store request to random port queue
         uint32_t assignedPortNum = distPorts(mt);
