@@ -37,6 +37,9 @@ namespace g
 // map each g::portName index to a request queue
 typedef std::map<int, std::queue<uint32_t>> RequestMap;
 
+// random number distributions
+typedef std::uniform_int_distribution<uint32_t> IntDist32;
+
 //------------------------------------------------------------------------------
 // local function prototypes
 //------------------------------------------------------------------------------
@@ -81,7 +84,7 @@ uint32_t getRequestCount(char* countStr)
     }
     catch (std::invalid_argument& e)
     {
-        //std::cerr << e.what() << "\n";
+        std::cerr << e.what() << "\n";
         std::cerr << "Invalid number, using default value "
             << NUM_REQUESTS << "\n";
 
@@ -99,21 +102,21 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
 {
     // declare and seed non-deterministic random number generators
     std::random_device rd;
-    std::mt19937 gen(rd());
+    std::mt19937 mt(rd());
 
     //uint32_t max = pow(2, 32) - 1;
-    std::uniform_int_distribution<uint32_t> distIPAddress(1, (pow(2, 32) - 1));
+    IntDist32 distIP(1, static_cast<uint32_t>((pow(2, 32) - 1)));
 
     // range for port numbers is number of port name strings
-    std::uniform_int_distribution<uint32_t> distPortNum(0, nPorts - 1);
+    IntDist32 distPorts(0, nPorts - 1);
 
     for (uint32_t i = 0; i < nReqs; i++)
     {
         // generate request (random IP address)
-        uint32_t requestIPAdress = distIPAddress(gen);
+        uint32_t requestIPAdress = distIP(mt);
 
         // store request to random port queue
-        uint32_t assignedPortNum = distPortNum(gen);
+        uint32_t assignedPortNum = distPorts(mt);
         reqMap[assignedPortNum].push(requestIPAdress);
 
         std::string ipOctets;
@@ -131,8 +134,8 @@ void displaySummary(RequestMap& reqMap)
     std::cout << "\n" << g::serverName << " has " << reqMap.size() << " ports.\n";
 
     // count total requests
-    unsigned portRequestCount = 0;
-    unsigned requestTotal = 0;
+    size_t portRequestCount = 0;
+    size_t requestTotal = 0;
 
     // display number of waiting requests in each port queue
     for (auto& kv : reqMap)
@@ -152,6 +155,32 @@ void displaySummary(RequestMap& reqMap)
 //------------------------------------------------------------------------------
 void getIPOctets(uint32_t ipNumber, std::string& ipOctets)
 {
+    union bits32
+    {
+        uint32_t b32;
+        uint8_t b8[4];
+    } ipBits;
+
+    ipBits.b32 = ipNumber;
+    uint8_t b83 = ipBits.b8[3];
+    uint8_t b82 = ipBits.b8[2];
+    uint8_t b81 = ipBits.b8[1];
+    uint8_t b80 = ipBits.b8[0];
+
+    ipOctets = std::to_string(b83);
+    ipOctets.append("." + std::to_string(b82));
+    ipOctets.append("." + std::to_string(b81));
+    ipOctets.append("." + std::to_string(b80));
+
+    uint32_t s24 = (ipNumber >> 24);
+    s24 %= 256;
+    uint32_t s16 = (ipNumber >> 16);
+    s16 %= 256;
+    uint32_t s8 = (ipNumber >> 8);
+    s8 %= 256;
+    uint32_t s0 = (ipNumber);
+    s0 %= 256;
+
     ipOctets = std::to_string(ipNumber >> 24);
     ipOctets.append("." + std::to_string((ipNumber >> 16) % 256));
     ipOctets.append("." + std::to_string((ipNumber >> 8) % 256));
