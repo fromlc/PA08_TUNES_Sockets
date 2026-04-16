@@ -94,7 +94,7 @@ uint32_t getRequestCount(char* countStr)
 }
 
 //------------------------------------------------------------------------------
-// - generates nReqs simulated server requests
+// - generates nReqs unique simulated server requests
 // - requests are random IP addresses (except 0)
 // - queues each request in one of nPorts queues
 // - reqMap maps port number to request queue
