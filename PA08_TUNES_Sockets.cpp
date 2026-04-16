@@ -155,10 +155,13 @@ void displaySummary(RequestMap& reqMap)
 //------------------------------------------------------------------------------
 void getIPOctets(uint32_t ipNumber, std::string& ipOctets)
 {
+    // Method 1: union of uint32_t and array of uint8_t
+    // (little endian processor specific, reverse array indexes for big endian)
     union bits32
     {
         uint32_t b32;
         uint8_t b8[4];
+
     } ipBits;
 
     ipBits.b32 = ipNumber;
@@ -167,11 +170,13 @@ void getIPOctets(uint32_t ipNumber, std::string& ipOctets)
     uint8_t b81 = ipBits.b8[1];
     uint8_t b80 = ipBits.b8[0];
 
-    ipOctets = std::to_string(b83);
-    ipOctets.append("." + std::to_string(b82));
-    ipOctets.append("." + std::to_string(b81));
-    ipOctets.append("." + std::to_string(b80));
+    ipOctets = std::to_string(ipBits.b8[3]);
+    ipOctets.append("." + std::to_string(ipBits.b8[2]));
+    ipOctets.append("." + std::to_string(ipBits.b8[1]));
+    ipOctets.append("." + std::to_string(ipBits.b8[0]));
 
+    // Method 2: bit shift with modulus division (slower)
+    // (variables make it easy to see what's happening)
     uint32_t s24 = (ipNumber >> 24);
     s24 %= 256;
     uint32_t s16 = (ipNumber >> 16);
@@ -181,6 +186,7 @@ void getIPOctets(uint32_t ipNumber, std::string& ipOctets)
     uint32_t s0 = (ipNumber);
     s0 %= 256;
 
+    // don't need the variables
     ipOctets = std::to_string(ipNumber >> 24);
     ipOctets.append("." + std::to_string((ipNumber >> 16) % 256));
     ipOctets.append("." + std::to_string((ipNumber >> 8) % 256));
