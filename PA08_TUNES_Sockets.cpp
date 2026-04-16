@@ -7,6 +7,7 @@
 #include <map>
 #include <queue>
 #include <random>
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -89,7 +90,7 @@ uint32_t getRequestCount(char* countStr)
 }
 
 //------------------------------------------------------------------------------
-// - generates nReqs simulated server requests
+// - generates nReqs unique simulated server requests
 // - requests are random IP addresses (except 0)
 // - queues each request in one of nPorts queues
 // - reqMap maps port number to request queue
@@ -98,10 +99,10 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
 {
     // declare and seed non-deterministic random number generators
     std::random_device rd;
-    std::mt19937 gen(rd());
+    std::mt19937 mt(rd());
 
     //uint32_t max = pow(2, 32) - 1;
-    std::uniform_int_distribution<uint32_t> distIPAddress(1, (pow(2, 32) - 1));
+    std::uniform_int_distribution<uint32_t> distIP(1, (pow(2, 32) - 1));
 
     // range for port numbers is number of port name strings
     std::uniform_int_distribution<uint32_t> distPortNum(0, nPorts - 1);
@@ -109,10 +110,19 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
     for (uint32_t i = 0; i < nReqs; i++)
     {
         // generate request (random IP address)
-        uint32_t requestIPAdress = distIPAddress(gen);
+        uint32_t requestIPAdress;
+        std::set<uint32_t> ipUnique;
+
+        // generate unique request (random IP address)
+        do
+            requestIPAdress = distIP(mt);
+
+        // std::set.insert() returns key-value pair { first, second }
+        // second will be false on duplicate insertion attempt
+        while (!ipUnique.insert(requestIPAdress).second);
 
         // store request to random port queue
-        uint32_t assignedPortNum = distPortNum(gen);
+        uint32_t assignedPortNum = distPortNum(mt);
         reqMap[assignedPortNum].push(requestIPAdress);
     }
 }
