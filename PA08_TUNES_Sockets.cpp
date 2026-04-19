@@ -7,9 +7,9 @@
 #include <map>
 #include <queue>
 #include <random>
-#include <set>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 
 //------------------------------------------------------------------------------
 // constants
@@ -105,8 +105,7 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
     std::random_device rd;
     std::mt19937 mt(rd());
 
-    //uint32_t max = pow(2, 32) - 1;
-    IntDist32 distIP(1, static_cast<uint32_t>((pow(2, 32) - 1)));
+    IntDist32 distIP(1, UINT32_MAX);
 
     // range for port numbers is number of port name strings
     IntDist32 distPorts(0, nPorts - 1);
@@ -114,7 +113,7 @@ void generateRequests(RequestMap& reqMap, uint32_t nPorts, uint32_t nReqs)
     for (uint32_t i = 0; i < nReqs; i++)
     {
         uint32_t requestIPAdress;
-        std::set<uint32_t> ipUnique;
+        std::unordered_set<uint32_t> ipUnique;
 
         // generate unique request (random IP address)
         do
